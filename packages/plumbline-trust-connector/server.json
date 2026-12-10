@@ -6,13 +6,13 @@
     "url": "https://github.com/plumblinesecurity/plumbline-trust",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://plumblinesecurity.com",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "plumbline-trust-connector",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },
@@ -20,7 +20,7 @@
         {
           "name": "PLUMBLINE_TRUST_INDEX_URL",
           "description": "URL of the public JSON index of signed verdict records.",
-          "default": "https://plumblinesecurity.com/index.json",
+          "default": "https://plumblinesecurity.com/data/index.json",
           "isRequired": false
         }
       ]

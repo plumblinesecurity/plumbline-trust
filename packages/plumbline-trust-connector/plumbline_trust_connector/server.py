@@ -17,7 +17,9 @@ import urllib.request
 
 from .rules.description_checks import check_server as _check
 
-INDEX_URL = os.environ.get("PLUMBLINE_TRUST_INDEX_URL", "")
+DEFAULT_INDEX_URL = "https://plumblinesecurity.com/data/index.json"
+INDEX_URL = os.environ.get("PLUMBLINE_TRUST_INDEX_URL") or (
+    "" if os.environ.get("PLUMBLINE_TRUST_INDEX_FILE") else DEFAULT_INDEX_URL)
 INDEX_FILE = os.environ.get("PLUMBLINE_TRUST_INDEX_FILE", "")
 PROTOCOL = "2025-11-25"
 
@@ -56,7 +58,11 @@ def lookup_verdict(server: str) -> dict:
     if not e:
         return {"server": server, "status": "not-reviewed",
                 "note": "No published verdict. Absence of a verdict is not a safety signal."}
-    return {"server": server, "status": "reviewed", **e}
+    out = {"server": server, "status": "reviewed", **e}
+    rec = out.get("record")
+    if INDEX_URL and isinstance(rec, str) and not rec.startswith(("http://", "https://")):
+        out["record"] = INDEX_URL.rsplit("/", 1)[0] + "/" + rec   # absolute link to the signed record
+    return out
 
 
 def check_server(tools: list, instructions: str | None = None) -> dict:
@@ -69,7 +75,7 @@ def handle(msg: dict):
     m, p = msg.get("method"), msg.get("params") or {}
     if m == "initialize":
         return {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
-                "serverInfo": {"name": "plumbline-trust", "version": "0.1.0"}}
+                "serverInfo": {"name": "plumbline-trust", "version": "0.1.2"}}
     if m == "tools/list":
         return {"tools": TOOLS}
     if m == "tools/call":

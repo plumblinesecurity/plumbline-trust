@@ -6,7 +6,7 @@ startCommand:
       PLUMBLINE_TRUST_INDEX_URL:
         type: string
         description: Public JSON index of signed verdict records.
-        default: https://plumblinesecurity.com/index.json
+        default: https://plumblinesecurity.com/data/index.json
   commandFunction: |
     config => ({
       command: 'plumbline-trust-connector',
