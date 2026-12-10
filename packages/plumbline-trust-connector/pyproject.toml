@@ -1,6 +1,6 @@
 [project]
 name = "plumbline-trust-connector"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server: look up independent plumbline-trust verdicts and check tool definitions for poisoning. Read-only, no dependencies."
 readme = "README.md"
 requires-python = ">=3.11"

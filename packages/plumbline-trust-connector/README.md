@@ -1,5 +1,7 @@
 # plumbline-trust-connector
 
+mcp-name: io.github.plumblinesecurity/plumbline-trust-connector
+
 An MCP server (stdio) that lets an agent or a directory check MCP servers against
 [Plumbline](https://plumblinesecurity.com)'s independent, signed trust verdicts.
 
