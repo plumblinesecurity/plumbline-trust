@@ -1,0 +1,33 @@
+name: Publish to MCP Registry
+
+# Publishes the connector's server.json to the official MCP Registry under the
+# io.github.plumblinesecurity/* namespace. Uses GitHub Actions OIDC so no PAT is
+# needed; org ownership is proven by the workflow running in this org's repo.
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # required for mcp-publisher login github-oidc
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.23/mcp-publisher_linux_amd64.tar.gz" \
+            | tar -xz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+          mcp-publisher --version
+
+      - name: Validate and publish
+        working-directory: packages/plumbline-trust-connector
+        run: |
+          mcp-publisher validate
+          mcp-publisher login github-oidc
+          mcp-publisher publish
