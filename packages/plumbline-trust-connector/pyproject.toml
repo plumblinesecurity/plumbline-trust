@@ -1,0 +1,27 @@
+[project]
+name = "plumbline-trust-connector"
+version = "0.1.0"
+description = "MCP server: look up independent plumbline-trust verdicts and check tool definitions for poisoning. Read-only, no dependencies."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Plumbline Security" }]
+keywords = ["mcp", "model-context-protocol", "security", "connector"]
+
+# No runtime dependencies: the one check it runs is vendored (plumbline_trust_connector/rules/),
+# so installing the connector never pulls in the plumbline-trust pipeline.
+dependencies = []
+
+[project.urls]
+Homepage = "https://plumblinesecurity.com"
+Source = "https://github.com/plumblinesecurity/plumbline-trust"
+
+[project.scripts]
+plumbline-trust-connector = "plumbline_trust_connector.server:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["plumbline_trust_connector*"]

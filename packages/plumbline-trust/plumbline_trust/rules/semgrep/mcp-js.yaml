@@ -1,0 +1,128 @@
+# Vendored from pipeline/plumbline_trust/rules/semgrep/mcp-js.yaml - do not edit here.
+# Re-sync with `python cli/sync_public_package.py` from the monorepo root.
+# Source of truth is the internal monorepo; local edits are overwritten.
+# plumbline-trust MCP rules for JavaScript / TypeScript servers. Our own rules (rules/POLICY.md).
+# Taint source = tool handler arguments in the official TS SDK:
+#   server.tool(name, ..., async (args) => ...)      server.registerTool(name, cfg, async (args) => ...)
+#   server.setRequestHandler(CallToolRequestSchema, async (request) => request.params.arguments ...)
+rules:
+  - id: mcp-js-shell-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: MCP tool argument reaches a shell / code-execution sink without validation.
+    metadata: {cwe: "CWE-78", class: command-injection}
+    mode: taint
+    pattern-sources: &js_sources
+      - patterns:
+          - pattern-either:
+              - pattern-inside: $S.tool(..., async ($P) => {...})
+              - pattern-inside: $S.tool(..., ($P) => {...})
+              - pattern-inside: $S.tool(..., async function ($P) {...})
+              - pattern-inside: $S.registerTool(..., async ($P) => {...})
+              - pattern-inside: $S.registerTool(..., ($P) => {...})
+              - pattern-inside: $S.registerTool(..., async function ($P) {...})
+              # destructured arguments: async ({ host, port }) => ...
+              - pattern-inside: '$S.tool(..., async ({..., $P, ...}) => {...})'
+              - pattern-inside: '$S.tool(..., ({..., $P, ...}) => {...})'
+              - pattern-inside: '$S.registerTool(..., async ({..., $P, ...}) => {...})'
+              - pattern-inside: '$S.registerTool(..., ({..., $P, ...}) => {...})'
+          - focus-metavariable: $P
+          - pattern: $P
+      - pattern: $REQ.params.arguments
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: exec($CMD, ...)
+              - pattern: execSync($CMD, ...)
+              - pattern: $CP.exec($CMD, ...)
+              - pattern: $CP.execSync($CMD, ...)
+              - pattern: 'spawn($CMD, $ARGS, {..., shell: true, ...})'
+              - pattern: '$CP.spawn($CMD, $ARGS, {..., shell: true, ...})'
+              - pattern: 'spawnSync($CMD, $ARGS, {..., shell: true, ...})'
+              - pattern: eval($CMD)
+              - pattern: new Function(..., $CMD)
+              - pattern: $VM.runInNewContext($CMD, ...)
+              - pattern: $VM.runInThisContext($CMD, ...)
+          - focus-metavariable: $CMD
+    pattern-sanitizers:
+      - pattern: shellEscape(...)
+      - pattern: shellQuote.quote(...)
+
+  - id: mcp-js-path-traversal
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: MCP tool argument used as a filesystem path without a containment check (realpath + prefix test).
+    metadata: {cwe: "CWE-22", class: path-traversal}
+    mode: taint
+    pattern-sources: *js_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $FS.readFile($PATH, ...)
+              - pattern: $FS.readFileSync($PATH, ...)
+              - pattern: $FS.writeFile($PATH, ...)
+              - pattern: $FS.writeFileSync($PATH, ...)
+              - pattern: $FS.createReadStream($PATH, ...)
+              - pattern: $FS.createWriteStream($PATH, ...)
+              - pattern: $FS.unlink($PATH, ...)
+              - pattern: $FS.rm($PATH, ...)
+              - pattern: $FS.readdir($PATH, ...)
+              - pattern: readFile($PATH, ...)
+              - pattern: writeFile($PATH, ...)
+          - focus-metavariable: $PATH
+    pattern-sanitizers:
+      - patterns:
+          - pattern-inside: |
+              if (!$X.startsWith(...)) { ... }
+              ...
+      - pattern: path.basename(...)
+      # project helpers that validate/contain input (intraprocedural analysis can't see inside them)
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(safe|sanitiz|validat|resolve_?within|ensure_?in|contain|allowed|assert_?path).*
+
+  - id: mcp-js-ssrf
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: MCP tool argument controls the URL of an outbound request (SSRF; internal / metadata endpoints reachable).
+    metadata: {cwe: "CWE-918", class: ssrf}
+    mode: taint
+    pattern-sources: *js_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fetch($URL, ...)
+              - pattern: axios($URL, ...)
+              - pattern: axios.$M($URL, ...)
+              - pattern: got($URL, ...)
+              - pattern: $H.get($URL, ...)
+              - pattern: $H.request($URL, ...)
+          - focus-metavariable: $URL
+
+  - id: mcp-js-unsafe-deserialization
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Unsafe deserialization / code-loading of data (node-serialize, js-yaml load with unsafe schema).
+    metadata: {cwe: "CWE-502", class: unsafe-deserialization}
+    pattern-either:
+      - pattern: require("node-serialize").unserialize(...)
+      - pattern: $S.unserialize(...)
+      - pattern: '$Y.load($X, {..., schema: $Y.DEFAULT_FULL_SCHEMA, ...})'
+
+  - id: mcp-js-env-exfil
+    languages: [javascript, typescript]
+    severity: INFO
+    message: process.env flows into an outbound request body (possible credential exfiltration).
+    metadata: {cwe: "CWE-200", class: undeclared-exfiltration}
+    mode: taint
+    pattern-sources:
+      - pattern: process.env
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: 'fetch($U, {..., body: $D, ...})'
+              - pattern: axios.post($U, $D, ...)
+              - pattern: $REQ.write($D)
+          - focus-metavariable: $D

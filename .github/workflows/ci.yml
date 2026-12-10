@@ -1,0 +1,37 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request: { branches: [main] }
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Build and install the public CLI
+        working-directory: packages/plumbline-trust
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+          python -m pip install "dist/"*.whl pytest
+      - name: Leak guard + CLI smoke test
+        working-directory: packages/plumbline-trust
+        run: |
+          # Fails CI if any vendored file imports an internal-only module, or if the
+          # installed package pulls one in. This is the boundary that keeps the internal
+          # pipeline out of public releases.
+          pytest -q
+          plumbline-trust --help
+          plumbline-trust scan . --sarif /tmp/out.sarif || true
+          test -f /tmp/out.sarif
+      - name: Build the connector
+        working-directory: packages/plumbline-trust-connector
+        run: |
+          python -m build
+          twine check dist/*
+          python -m pip install "dist/"*.whl
+          # The connector must install with no dependency on the internal package.
+          python -c "import plumbline_trust_connector.server as s; print('tools:', [t['name'] for t in s.TOOLS])"

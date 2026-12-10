@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.plumblinesecurity/plumbline-trust-connector",
+  "description": "Look up independently verified, signed trust verdicts for MCP servers, and check tool definitions for poisoning patterns.",
+  "repository": {
+    "url": "https://github.com/plumblinesecurity/plumbline-trust",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://plumblinesecurity.com",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "plumbline-trust-connector",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "PLUMBLINE_TRUST_INDEX_URL",
+          "description": "URL of the public JSON index of signed verdict records.",
+          "default": "https://plumblinesecurity.com/index.json",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

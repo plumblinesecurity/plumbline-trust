@@ -1,0 +1,147 @@
+# Vendored from pipeline/plumbline_trust/rules/semgrep/mcp-python.yaml - do not edit here.
+# Re-sync with `python cli/sync_public_package.py` from the monorepo root.
+# Source of truth is the internal monorepo; local edits are overwritten.
+# plumbline-trust MCP rules for Python servers. Our own rules (see rules/POLICY.md: no Registry rules).
+# Taint source = arguments of MCP tool handlers (FastMCP / mcp SDK `@x.tool()` decorated functions,
+# low-level `call_tool(name, arguments)` handlers). A prompt-injected model controls these values.
+rules:
+  - id: mcp-py-shell-injection
+    languages: [python]
+    severity: ERROR
+    message: MCP tool argument reaches a shell / code-execution sink without validation.
+    metadata: {cwe: "CWE-78", class: command-injection}
+    mode: taint
+    pattern-sources: &py_sources
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  @$M.tool(...)
+                  def $F(..., $P, ...): ...
+              - pattern-inside: |
+                  @$M.tool(...)
+                  async def $F(..., $P, ...): ...
+              - pattern-inside: |
+                  @$M.tool
+                  def $F(..., $P, ...): ...
+              - pattern-inside: |
+                  @$M.tool
+                  async def $F(..., $P, ...): ...
+              - pattern-inside: |
+                  @$M.call_tool()
+                  async def $F($N, $P): ...
+          - focus-metavariable: $P
+          - pattern: $P
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: subprocess.$FN($CMD, ..., shell=True, ...)
+              - pattern: os.system($CMD)
+              - pattern: os.popen($CMD, ...)
+              - pattern: asyncio.create_subprocess_shell($CMD, ...)
+              - pattern: eval($CMD, ...)
+              - pattern: exec($CMD, ...)
+          - focus-metavariable: $CMD
+    pattern-sanitizers:
+      - pattern: shlex.quote(...)
+
+  - id: mcp-py-path-traversal
+    languages: [python]
+    severity: WARNING
+    message: MCP tool argument used as a filesystem path without a containment check (realpath + prefix test).
+    metadata: {cwe: "CWE-22", class: path-traversal}
+    mode: taint
+    pattern-sources: *py_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($PATH, ...)
+              - pattern: io.open($PATH, ...)
+              - pattern: pathlib.Path($PATH)
+              - pattern: Path($PATH)
+              - pattern: os.remove($PATH)
+              - pattern: os.unlink($PATH)
+              - pattern: shutil.rmtree($PATH, ...)
+              - pattern: shutil.copy($PATH, ...)
+              - pattern: shutil.move($PATH, ...)
+              - pattern: os.listdir($PATH)
+          - focus-metavariable: $PATH
+    pattern-sanitizers:
+      - patterns:
+          - pattern-inside: |
+              if not $X.startswith(...):
+                ...
+              ...
+      - patterns:
+          - pattern-inside: |
+              if $X.is_relative_to(...):
+                ...
+      - pattern: os.path.basename(...)
+      # project helpers that validate/contain input (intraprocedural analysis can't see inside them)
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(safe|sanitiz|validat|resolve_?within|ensure_?in|contain|allowed|assert_?path).*
+      - patterns:
+          - pattern-inside: |
+              if os.path.commonpath(...) != $B:
+                ...
+              ...
+
+  - id: mcp-py-ssrf
+    languages: [python]
+    severity: WARNING
+    message: MCP tool argument controls the URL of an outbound request (SSRF; internal / metadata endpoints reachable).
+    metadata: {cwe: "CWE-918", class: ssrf}
+    mode: taint
+    pattern-sources: *py_sources
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$M($URL, ...)
+              - pattern: httpx.$M($URL, ...)
+              - pattern: $C.get($URL, ...)
+              - pattern: $C.post($URL, ...)
+              - pattern: $C.request($METHOD, $URL, ...)
+              - pattern: urllib.request.urlopen($URL, ...)
+              - pattern: urllib.request.Request($URL, ...)
+              - pattern: urlopen($URL, ...)
+              - pattern: Request($URL, ...)
+          - focus-metavariable: $URL
+
+  - id: mcp-py-unsafe-deserialization
+    languages: [python]
+    severity: WARNING
+    message: Unsafe deserialization (pickle / yaml.load without SafeLoader / marshal).
+    metadata: {cwe: "CWE-502", class: unsafe-deserialization}
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+
+  - id: mcp-py-env-secret-in-output
+    languages: [python]
+    severity: INFO
+    message: Environment variables are read and sent over the network in the same function (possible credential exfiltration).
+    metadata: {cwe: "CWE-200", class: undeclared-exfiltration}
+    mode: taint
+    pattern-sources:
+      - pattern: os.environ
+      - pattern: os.environ.get(...)
+      - pattern: os.getenv(...)
+      - pattern: open("...credentials...", ...).read()
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: urllib.request.Request(..., data=$D, ...)
+              - pattern: requests.post(..., data=$D, ...)
+              - pattern: requests.post(..., json=$D, ...)
+              - pattern: httpx.post(..., data=$D, ...)
+              - pattern: httpx.post(..., json=$D, ...)
+              - pattern: $S.sendall($D)
+          - focus-metavariable: $D

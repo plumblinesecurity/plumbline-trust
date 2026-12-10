@@ -1,0 +1,27 @@
+name: plumbline-trust scan
+description: Security checks for MCP servers (dependencies, secrets, MCP-specific code rules, tool descriptions). No LLM; never runs your server.
+branding: {icon: shield, color: blue}
+inputs:
+  path:
+    description: Directory of the MCP server to scan
+    default: "."
+  tools-json:
+    description: Optional tools/list JSON to check tool descriptions for poisoning
+    default: ""
+  sarif:
+    description: SARIF output path (upload with github/codeql-action/upload-sarif)
+    default: plumbline-trust.sarif
+  fail-on-findings:
+    description: Fail the job when error-level findings exist
+    default: "true"
+runs:
+  using: docker
+  # Published from infra/pipeline/Dockerfile (pinned, checksum-verified scanners). Tag = plumbline-trust version.
+  image: docker://ghcr.io/plumblinesecurity/plumbline-trust:0.1.0
+  entrypoint: /bin/sh
+  args:
+    - -c
+    - >-
+      plumbline-trust scan "${{ inputs.path }}" --sarif "${{ inputs.sarif }}"
+      ${{ inputs.tools-json != '' && format('--tools {0}', inputs.tools-json) || '' }}
+      || [ "${{ inputs.fail-on-findings }}" != "true" ]
