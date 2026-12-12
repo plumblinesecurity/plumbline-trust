@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.plumblinesecurity/plumbline",
+  "title": "Plumbline Security",
+  "description": "Signed, sandbox-verified security verdicts for MCP servers, verified tool labels, poisoning checks.",
+  "repository": { "url": "https://github.com/plumblinesecurity/plumbline-trust", "source": "github" },
+  "version": "1.0.0",
+  "websiteUrl": "https://plumblinesecurity.com/tool/",
+  "icons": [ { "src": "https://plumblinesecurity.com/logo.png", "mimeType": "image/png", "sizes": ["512x512"] } ],
+  "remotes": [ { "type": "streamable-http", "url": "https://mcptrust-api.fly.dev/mcp" } ]
+}

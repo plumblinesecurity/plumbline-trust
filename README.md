@@ -18,6 +18,22 @@ this repository is the public surface only.
 | `action/` | The GitHub Action wrapping the CLI; emits SARIF to code scanning. |
 | `image/` | The Docker image (CLI + pinned, checksum-verified scanners) published to GHCR. |
 
+## Hosted MCP server
+
+Plumbline's signed verdicts, verified tool labels and poisoning checks are also available as a free, hosted,
+read-only MCP server. No account or API key.
+
+```
+URL:        https://mcptrust-api.fly.dev/mcp
+Transport:  Streamable HTTP
+```
+
+- **Claude / ChatGPT:** add it as a custom connector with the URL above.
+- **Gemini CLI:** `gemini extensions install https://github.com/plumblinesecurity/plumbline-trust`
+- **Any JSON-configured client:** `{ "mcpServers": { "plumbline": { "type": "http", "url": "https://mcptrust-api.fly.dev/mcp" } } }`
+
+Tools: `lookup_verdict`, `get_labels`, `list_servers`, `check_server`. Details: https://plumblinesecurity.com/tool/
+
 ## Quick start
 
 ```bash

@@ -1,0 +1,12 @@
+{
+  "name": "plumbline",
+  "version": "1.0.0",
+  "description": "Check MCP servers before you trust them: signed, sandbox-verified security verdicts, verified per-tool safety labels, and a tool-poisoning scanner.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "plumbline": {
+      "httpUrl": "https://mcptrust-api.fly.dev/mcp",
+      "timeout": 30000
+    }
+  }
+}

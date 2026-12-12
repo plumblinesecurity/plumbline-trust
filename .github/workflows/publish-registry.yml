@@ -6,6 +6,12 @@ name: Publish to MCP Registry
 
 on:
   workflow_dispatch:
+    inputs:
+      package:
+        description: "Directory under packages/ to publish"
+        default: plumbline-hosted
+        type: choice
+        options: [plumbline-hosted, plumbline-trust-connector]
   release:
     types: [published]
 
@@ -26,7 +32,7 @@ jobs:
           mcp-publisher --version
 
       - name: Validate and publish
-        working-directory: packages/plumbline-trust-connector
+        working-directory: packages/${{ inputs.package || 'plumbline-trust-connector' }}
         run: |
           mcp-publisher validate
           mcp-publisher login github-oidc
