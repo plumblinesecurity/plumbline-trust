@@ -1,4 +1,6 @@
 # plumbline-trust
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-plumblinesecurity-plumbline-trust-41f54b23/badge.svg)](https://www.tensorblock.co/mcp/servers/github-plumblinesecurity-plumbline-trust-41f54b23)
+
 
 Free, open-source security tooling for [MCP](https://modelcontextprotocol.io) servers, from
 [Plumbline](https://plumblinesecurity.com). Scan an MCP server's code, dependencies, secrets and
