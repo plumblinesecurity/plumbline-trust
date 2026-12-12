@@ -1,0 +1,23 @@
+{
+  "name": "plumbline",
+  "version": "0.1.0",
+  "description": "Check MCP servers against signed, sandbox-verified Plumbline verdicts before you install them",
+  "author": {
+    "name": "Plumbline Security",
+    "url": "https://plumblinesecurity.com"
+  },
+  "homepage": "https://plumblinesecurity.com",
+  "repository": "https://github.com/plumblinesecurity/plumbline-trust",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "security",
+    "supply-chain",
+    "verification"
+  ],
+  "network": {
+    "hosts": [
+      "mcptrust-api.fly.dev"
+    ]
+  }
+}

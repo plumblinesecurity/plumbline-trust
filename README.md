@@ -34,6 +34,17 @@ Transport:  Streamable HTTP
 
 Tools: `lookup_verdict`, `get_labels`, `list_servers`, `check_server`. Details: https://plumblinesecurity.com/tool/
 
+
+## Claude Code plugin
+
+```
+/plugin marketplace add plumblinesecurity/plumbline-trust
+/plugin install plumbline@plumbline
+```
+
+Adds the hosted MCP server, a skill, and a non-blocking hook that shows a server's Plumbline verdict whenever
+Claude is about to install an MCP server. See [packages/plumbline-claude-plugin](packages/plumbline-claude-plugin/).
+
 ## Quick start
 
 ```bash

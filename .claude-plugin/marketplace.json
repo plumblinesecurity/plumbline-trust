@@ -1,0 +1,15 @@
+{
+  "name": "plumbline",
+  "description": "Plumbline: signed, sandbox-verified trust verdicts for MCP servers",
+  "owner": {
+    "name": "Plumbline Security",
+    "url": "https://plumblinesecurity.com"
+  },
+  "plugins": [
+    {
+      "name": "plumbline",
+      "source": "./packages/plumbline-claude-plugin",
+      "description": "Check MCP servers against signed, sandbox-verified Plumbline verdicts before you install them"
+    }
+  ]
+}

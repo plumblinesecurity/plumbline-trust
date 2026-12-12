@@ -1,0 +1,18 @@
+{
+  "description": "Before an MCP server is installed or launched, add its Plumbline verdict to Claude's context (never blocks)",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "if": "Bash(claude mcp add *)",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_verdict.py\"", "timeout": 10 },
+          { "type": "command", "if": "Bash(npx *)",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_verdict.py\"", "timeout": 10 },
+          { "type": "command", "if": "Bash(uvx *)",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/check_verdict.py\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
