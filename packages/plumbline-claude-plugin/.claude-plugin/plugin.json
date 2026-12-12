@@ -15,5 +15,9 @@
     "supply-chain",
     "verification"
   ],
-  "privacyPolicyUrl": "https://plumblinesecurity.com/privacy/"
+  "privacyPolicyUrl": "https://plumblinesecurity.com/privacy/",
+  "displayName": "Plumbline",
+  "supportUrl": "https://plumblinesecurity.com/contact/",
+  "documentationUrl": "https://github.com/plumblinesecurity/plumbline-trust/tree/main/packages/plumbline-claude-plugin",
+  "termsOfServiceUrl": "https://plumblinesecurity.com/terms/"
 }

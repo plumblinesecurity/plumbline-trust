@@ -24,5 +24,9 @@
     "security",
     "supply-chain",
     "verification"
-  ]
+  ],
+  "displayName": "Plumbline Check",
+  "supportUrl": "https://plumblinesecurity.com/contact/",
+  "documentationUrl": "https://github.com/plumblinesecurity/plumbline-trust/tree/main/packages/plumbline-claude-directory",
+  "termsOfServiceUrl": "https://plumblinesecurity.com/terms/"
 }
