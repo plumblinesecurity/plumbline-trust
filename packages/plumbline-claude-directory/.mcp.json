@@ -1,5 +1,9 @@
 {
   "mcpServers": {
-    "plumbline": { "type": "http", "url": "https://mcptrust-api.fly.dev/mcp" }
+    "plumbline-security": {
+      "type": "http",
+      "url": "https://mcptrust-api.fly.dev/mcp",
+      "title": "Plumbline Security"
+    }
   }
 }
