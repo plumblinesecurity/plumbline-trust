@@ -10,6 +10,11 @@
       "name": "plumbline",
       "source": "./packages/plumbline-claude-plugin",
       "description": "Check MCP servers against signed, sandbox-verified Plumbline verdicts before you install them"
+    },
+    {
+      "name": "plumbline-check",
+      "source": "./packages/plumbline-claude-directory",
+      "description": "Skill and MCP server only (the Claude directory edition, no hook)"
     }
   ]
 }

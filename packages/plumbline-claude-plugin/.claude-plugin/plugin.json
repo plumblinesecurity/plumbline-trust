@@ -15,9 +15,5 @@
     "supply-chain",
     "verification"
   ],
-  "network": {
-    "hosts": [
-      "mcptrust-api.fly.dev"
-    ]
-  }
+  "privacyPolicyUrl": "https://plumblinesecurity.com/privacy/"
 }
