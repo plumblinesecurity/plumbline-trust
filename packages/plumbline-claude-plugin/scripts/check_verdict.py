@@ -42,7 +42,7 @@ def packages(cmd: str):
 
 def lookup(server: str) -> str:
     req = urllib.request.Request(f"{API}/verdict/{urllib.parse.quote(server, safe='@:/')}",
-                                 headers={"User-Agent": "plumbline-claude-plugin/0.1"})
+                                 headers={"User-Agent": "plumbline-claude-plugin/0.2"})
     try:
         with urllib.request.urlopen(req, timeout=6) as r:
             v = json.load(r)
@@ -52,11 +52,12 @@ def lookup(server: str) -> str:
                     f"the server has not been publicly reviewed. A review can be requested at "
                     f"https://plumblinesecurity.com/publishers/?server={urllib.parse.quote(server, safe='@:/')}#request")
         raise
-    page = (v.get("evidence") or {}).get("verdict_page", "")
+    page = (v.get("evidence") or {}).get("verdict_page", "").replace("?ref=api", "?ref=claude-plugin")
     mism = len(v.get("label_mismatches") or [])
     notes = "; ".join((v.get("notes") or [])[:2])
+    version_note = f"{v['version_note']} " if v.get("version_note") else ""
     return (f"Plumbline verdict for {server}: {v['verdict']} (reviewed version {v['version']}, {v['tools']} tools, "
-            f"{mism} tool label mismatch(es)). {notes + '. ' if notes else ''}Full review: {page}")
+            f"{mism} tool label mismatch(es)). {notes + '. ' if notes else ''}{version_note}Full review: {page}")
 
 
 def main():
