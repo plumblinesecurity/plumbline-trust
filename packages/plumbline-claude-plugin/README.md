@@ -10,7 +10,8 @@ Checks MCP servers against Plumbline's signed, sandbox-verified verdicts before 
 What it adds:
 
 - **The Plumbline MCP server** (`https://mcptrust-api.fly.dev/mcp`): `lookup_verdict`, `get_labels`,
-  `list_servers` and `check_server`. Read-only, no account or key.
+  `list_servers`, `check_server`, `audit_my_setup` (paste an MCP config, get a verdict for every server in it)
+  and `watch_server` (email alerts when a verdict changes). Read-only, no account or key.
 - **A skill** that has Claude look up a server's verdict when you add or ask about an MCP server.
 - **A pre-install hook.** When Claude is about to run `claude mcp add ...`, or `npx`/`uvx` with an MCP package,
   the hook looks up the package and adds the verdict (or "no public verdict") to Claude's context. It never

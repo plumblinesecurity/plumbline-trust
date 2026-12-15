@@ -1,6 +1,6 @@
 {
   "name": "plumbline-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Check MCP servers against Plumbline's signed, sandbox-verified verdicts before you install or use them",
   "author": {
     "name": "Plumbline Security",

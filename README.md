@@ -28,11 +28,23 @@ URL:        https://mcptrust-api.fly.dev/mcp
 Transport:  Streamable HTTP
 ```
 
-- **Claude / ChatGPT:** add it as a custom connector with the URL above.
+- **Claude:** find Plumbline Security in the connector directory, or add a custom connector with the URL above.
+- **Claude Code:** `claude mcp add --transport http plumbline https://mcptrust-api.fly.dev/mcp`
+- **ChatGPT:** Settings, Apps & Connectors, Advanced, turn on Developer mode, then create a connector with the URL above and no authentication.
+- **Cursor / VS Code:** one-click install buttons at https://plumblinesecurity.com/tool/#mcp
 - **Gemini CLI:** `gemini extensions install https://github.com/plumblinesecurity/plumbline-trust`
 - **Any JSON-configured client:** `{ "mcpServers": { "plumbline": { "type": "http", "url": "https://mcptrust-api.fly.dev/mcp" } } }`
 
-Tools: `lookup_verdict`, `get_labels`, `list_servers`, `check_server`. Details: https://plumblinesecurity.com/tool/
+Tools:
+
+- `lookup_verdict`: the signed verdict for a package (add `@version` to check one release); says whether it covers the latest release
+- `get_labels`: each tool's declared safety labels against what it did in the sandbox
+- `audit_my_setup`: paste an MCP config file, get a verdict for every server in it (API keys are ignored, nothing is stored)
+- `check_server`: scan tool definitions for tool-poisoning patterns
+- `list_servers`: every server with a public verdict
+- `watch_server`: email alerts when a server's verdict is published or changes
+
+Details: https://plumblinesecurity.com/tool/
 
 
 ## Claude Code plugin
